@@ -1,0 +1,25 @@
+<odoo noupdate="1">
+ <record id="seq_excel" model="ir.sequence">
+  <field name="name">Excel report</field><field name="code">dynamic.excel.report</field>
+  <field name="prefix">XLS/</field><field name="padding">5</field><field name="company_id" eval="False"/>
+ </record>
+ <record id="style_green" model="dynamic.excel.report.style"><field name="name">Evergreen</field></record>
+ <record id="style_iris" model="dynamic.excel.report.style">
+  <field name="name">Iris</field><field name="background">#584388</field><field name="alternate">#F1EFF9</field>
+ </record>
+ <record id="template_mail" model="mail.template">
+  <field name="name">Excel report delivery</field><field name="model_id" ref="model_dynamic_excel_report"/>
+  <field name="subject">{{ object.name }}</field>
+  <field name="body_html" type="html"><div>Your <strong t-out="object.name"/> workbook is attached.</div></field>
+ </record>
+ <record id="cron_excel" model="ir.cron">
+  <field name="name">Excel report delivery</field><field name="user_id" ref="base.user_root"/>
+  <field name="model_id" ref="model_dynamic_excel_report_schedule"/><field name="state">code</field>
+  <field name="code">model._cron()</field><field name="interval_number">5</field><field name="interval_type">minutes</field>
+ </record>
+ <record id="cron_cleanup" model="ir.cron">
+  <field name="name">Excel file retention</field><field name="user_id" ref="base.user_root"/>
+  <field name="model_id" ref="model_dynamic_excel_report_history"/><field name="state">code</field>
+  <field name="code">model._cleanup()</field><field name="interval_number">1</field><field name="interval_type">days</field>
+ </record>
+</odoo>

@@ -1,0 +1,460 @@
+<odoo>
+  <record id="style_list" model="ir.ui.view">
+    <field name="name">dynamic.excel.report.style.list</field>
+    <field name="model">dynamic.excel.report.style</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="background" widget="color"/>
+        <field name="foreground" widget="color"/>
+        <field name="alternate" widget="color"/>
+        <field name="font"/>
+      </list>
+    </field>
+  </record>
+  <record id="style_form" model="ir.ui.view">
+    <field name="name">dynamic.excel.report.style.form</field>
+    <field name="model">dynamic.excel.report.style</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <label for="name" string="Style name"/>
+          <h1>
+            <field name="name"/>
+          </h1>
+          <notebook>
+            <page string="Headings">
+              <group>
+                <group>
+                  <field name="background" widget="color"/>
+                  <field name="foreground" widget="color"/>
+                  <field name="header_size"/>
+                  <field name="header_height"/>
+                  <field name="font"/>
+                  <field name="bold"/>
+                  <field name="italic"/>
+                </group>
+                <group>
+                  <field name="alignment"/>
+                  <field name="vertical"/>
+                  <field name="wrap"/>
+                  <field name="border"/>
+                  <field name="logo"/>
+                  <field name="company_details"/>
+                </group>
+              </group>
+            </page>
+            <page string="Body">
+              <group>
+                <group>
+                  <field name="alternate" widget="color"/>
+                  <field name="body_color" widget="color"/>
+                  <field name="body_size"/>
+                  <field name="row_height"/>
+                  <field name="yes_label"/>
+                  <field name="no_label"/>
+                  <field name="currency_format"/>
+                </group>
+                <group>
+                  <field name="freeze"/>
+                  <field name="freeze_columns"/>
+                  <field name="autofilter"/>
+                  <field name="gridlines"/>
+                </group>
+              </group>
+            </page>
+            <page string="Print">
+              <group>
+                <group>
+                  <field name="landscape"/>
+                  <field name="paper"/>
+                  <field name="scale"/>
+                </group>
+                <group>
+                  <field name="repeat"/>
+                  <field name="margin"/>
+                  <field name="page_numbers"/>
+                </group>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="schedule_list" model="ir.ui.view">
+    <field name="name">dynamic.excel.report.schedule.list</field>
+    <field name="model">dynamic.excel.report.schedule</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="report_id"/>
+        <field name="active"/>
+        <field name="frequency"/>
+        <field name="user_id"/>
+        <field name="company_id"/>
+        <field name="next_execution"/>
+        <field name="last_status"/>
+        <button name="action_now" type="object" string="Run now"/>
+      </list>
+    </field>
+  </record>
+  <record id="schedule_form" model="ir.ui.view">
+    <field name="name">dynamic.excel.report.schedule.form</field>
+    <field name="model">dynamic.excel.report.schedule</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_now" type="object" string="Run now"/>
+          <button name="action_test" type="object" string="Test email"/>
+        </header>
+        <sheet>
+          <group>
+            <group>
+              <field name="name"/>
+              <field name="report_id"/>
+              <field name="active"/>
+              <field name="user_id"/>
+              <field name="company_id"/>
+            </group>
+            <group>
+              <field name="frequency"/>
+              <field name="interval_number"/>
+              <field name="timezone"/>
+              <field name="start_date"/>
+              <field name="end_date"/>
+            </group>
+          </group>
+          <group>
+            <field name="hour" widget="float_time"/>
+            <field name="weekday" invisible="frequency != 'weekly'"/>
+            <field name="month_day" invisible="frequency in ('daily','weekly')"/>
+            <field name="month" invisible="frequency != 'yearly'"/>
+            <field name="next_execution" readonly="1"/>
+          </group>
+          <notebook>
+            <page string="Delivery">
+              <p>Test email queues a real workbook to all listed recipients. A selected template replaces subject and body.</p>
+              <group>
+                <group>
+                  <field name="recipient_user_ids" widget="many2many_tags"/>
+                  <field name="partner_ids" widget="many2many_tags"/>
+                </group>
+                <group>
+                  <field name="template_id"/>
+                  <field name="subject"/>
+                  <field name="body"/>
+                </group>
+              </group>
+            </page>
+            <page string="Activity">
+              <group>
+                <field name="last_execution" readonly="1"/>
+                <field name="last_success" readonly="1"/>
+                <field name="last_status" readonly="1"/>
+                <field name="failure_count" readonly="1"/>
+                <field name="last_error" readonly="1"/>
+              </group>
+              <field name="history_ids" readonly="1"/>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="wizard_form" model="ir.ui.view">
+    <field name="name">dynamic.excel.report.wizard.form</field>
+    <field name="model">dynamic.excel.report.wizard</field>
+    <field name="arch" type="xml">
+      <form>
+        <group>
+          <field name="report_id" readonly="1" force_save="1"/>
+          <field name="company_id"/>
+          <field name="worksheet_ids" widget="many2many_tags" domain="[('report_id','=',report_id)]" options="{'no_create':True}"/>
+          <field name="model_name" invisible="1"/>
+          <field name="period"/>
+          <field name="date_from" invisible="period != 'custom'"/>
+          <field name="date_to" invisible="period != 'custom'"/>
+          <field name="additional_domain" widget="domain" options="{'model':'model_name'}" invisible="not model_name"/>
+          <field name="file_name"/>
+          <field name="operation" widget="radio"/>
+        </group>
+        <div invisible="operation != 'email'">
+          <group>
+            <group>
+              <field name="recipient_user_ids" widget="many2many_tags"/>
+              <field name="partner_ids" widget="many2many_tags"/>
+            </group>
+            <group>
+              <field name="template_id"/>
+              <field name="subject"/>
+              <field name="body"/>
+            </group>
+          </group>
+        </div>
+        <footer>
+          <button type="object" name="action_run" string="Run" class="btn-primary"/>
+          <button string="Cancel" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+  <record id="history_list" model="ir.ui.view">
+    <field name="name">dynamic.excel.report.history.list</field>
+    <field name="model">dynamic.excel.report.history</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="create_date" string="Started at" help="When Odoo began generating this workbook, shown in your user timezone."/>
+        <field name="name"/>
+        <field name="user_id"/>
+        <field name="company_id"/>
+        <field name="mode"/>
+        <field name="status"/>
+        <field name="email_status"/>
+        <field name="source_count"/>
+        <field name="row_count"/>
+        <field name="seconds"/>
+        <button type="object" name="action_download" string="Download" invisible="not has_file"/>
+        <field name="has_file" column_invisible="True"/>
+      </list>
+    </field>
+  </record>
+  <record id="history_form" model="ir.ui.view">
+    <field name="name">dynamic.excel.report.history.form</field>
+    <field name="model">dynamic.excel.report.history</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_download" type="object" string="Download retained file"/>
+          <button name="action_regenerate" type="object" string="Regenerate"/>
+          <button name="action_retry" type="object" string="Retry failed email"/>
+        </header>
+        <sheet>
+          <group>
+            <group>
+              <field name="name"/>
+              <field name="user_id"/>
+              <field name="company_id"/>
+              <field name="report_id"/>
+              <field name="schedule_id"/>
+              <field name="mode"/>
+              <field name="status"/>
+              <field name="error_message"/>
+              <field name="create_date" string="Started at" help="When Odoo began generating this workbook, shown in your user timezone."/>
+              <field name="end_date"/>
+              <field name="seconds"/>
+            </group>
+            <group>
+              <field name="source_count"/>
+              <field name="row_count"/>
+              <field name="worksheet_count"/>
+              <field name="file_name"/>
+              <field name="file_size"/>
+              <field name="expires"/>
+              <field name="email_status"/>
+              <field name="recipient_summary"/>
+            </group>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="report_search" model="ir.ui.view">
+    <field name="name">dynamic.excel.report.search</field>
+    <field name="model">dynamic.excel.report</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name"/>
+        <field name="code"/>
+        <field name="user_id"/>
+        <field name="company_id"/>
+        <filter name="mine" string="My reports" domain="[('user_id','=',uid)]"/>
+        <filter name="fav" string="Favourites" domain="[('favorite_ids.user_id','=',uid)]"/>
+        <filter name="shared" string="Shared" domain="[('is_shared','=',True)]"/>
+        <filter name="scheduled" string="Scheduled" domain="[('schedule_ids','!=',False)]"/>
+        <filter name="active" string="Active" domain="[('active','=',True)]"/>
+        <filter name="archived" string="Archived" domain="[('active','=',False)]"/>
+        <separator/>
+        <filter name="dates" string="Date" date="create_date"/>
+        <group>
+          <filter name="by_user_id" string="User" context="{'group_by':'user_id'}"/>
+          <filter name="by_company_id" string="Company" context="{'group_by':'company_id'}"/>
+          <filter name="by_style_id" string="Style" context="{'group_by':'style_id'}"/>
+          <filter name="by_create_date" string="Create Date" context="{'group_by':'create_date'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="history_search" model="ir.ui.view">
+    <field name="name">dynamic.excel.report.history.search</field>
+    <field name="model">dynamic.excel.report.history</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name"/>
+        <field name="report_id"/>
+        <field name="user_id"/>
+        <filter name="success" string="Success" domain="[('status','=','success')]"/>
+        <filter name="failed" string="Failed" domain="[('status','=','failed')]"/>
+        <filter name="processing" string="Processing" domain="[('status','=','processing')]"/>
+        <filter name="mine" string="My generations" domain="[('user_id','=',uid)]"/>
+        <filter name="download" string="Download" domain="[('mode','=','download')]"/>
+        <filter name="scheduled" string="Scheduled" domain="[('mode','=','scheduled')]"/>
+        <filter name="email" string="Email" domain="[('mode','=','email')]"/>
+        <separator/>
+        <filter name="dates" string="Date" date="create_date"/>
+        <group>
+          <filter name="by_report_id" string="Report" context="{'group_by':'report_id'}"/>
+          <filter name="by_user_id" string="User" context="{'group_by':'user_id'}"/>
+          <filter name="by_status" string="Status" context="{'group_by':'status'}"/>
+          <filter name="by_mode" string="Mode" context="{'group_by':'mode'}"/>
+          <filter name="by_create_date" string="Create Date" context="{'group_by':'create_date'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="schedule_search" model="ir.ui.view">
+    <field name="name">dynamic.excel.report.schedule.search</field>
+    <field name="model">dynamic.excel.report.schedule</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name"/>
+        <field name="report_id"/>
+        <field name="user_id"/>
+        <filter name="archived" string="Archived" domain="[('active','=',False)]"/>
+        <filter name="active" string="Active" domain="[('active','=',True)]"/>
+        <filter name="failed" string="Failed" domain="[('last_status','=','failed')]"/>
+        <filter name="daily" string="Daily" domain="[('frequency','=','daily')]"/>
+        <filter name="weekly" string="Weekly" domain="[('frequency','=','weekly')]"/>
+        <filter name="monthly" string="Monthly" domain="[('frequency','=','monthly')]"/>
+        <filter name="quarterly" string="Quarterly" domain="[('frequency','=','quarterly')]"/>
+        <filter name="yearly" string="Yearly" domain="[('frequency','=','yearly')]"/>
+        <separator/>
+        <filter name="dates" string="Date" date="next_execution"/>
+        <group>
+          <filter name="by_frequency" string="Frequency" context="{'group_by':'frequency'}"/>
+          <filter name="by_company_id" string="Company" context="{'group_by':'company_id'}"/>
+          <filter name="by_user_id" string="User" context="{'group_by':'user_id'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="settings_view" model="ir.ui.view">
+    <field name="name">excel.settings</field>
+    <field name="model">res.config.settings</field>
+    <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//form" position="inside">
+        <app name="dynamic_excel_report_builder" string="Excel Reports" groups="base.group_system">
+          <block title="Workbook defaults">
+            <setting string="Default report style"
+                     help="New reports use this style. Choose a different style on a report or on an individual worksheet.">
+              <field name="der_style"/>
+            </setting>
+            <setting string="Decimal places"
+                     help="Choose 0 to 12 decimal places for new decimal columns. For example, 2 displays 12.5 as 12.50.">
+              <field name="der_precision"/>
+            </setting>
+            <setting string="Date format"
+                     help="Use an Excel date format. For example, dd/mm/yyyy displays 17/12/2026.">
+              <field name="der_date_format"/>
+            </setting>
+            <setting string="Date and time format"
+                     help="Use an Excel format such as dd/mm/yyyy hh:mm to display 17/12/2026 14:30.">
+              <field name="der_datetime_format"/>
+            </setting>
+            <setting string="Maximum field path depth"
+                     help="Count each field in the path. Customer → Country → Name needs a depth of 3. Choose 1 to 10.">
+              <field name="der_depth"/>
+            </setting>
+            <setting string="Maximum worksheets"
+                     help="Limit how many worksheets a user can preview or export in one workbook.">
+              <field name="der_sheets"/>
+            </setting>
+            <setting string="Default preview rows"
+                     help="Choose how many sample rows to show when a preview opens. Stay within the preview limit.">
+              <field name="der_preview"/>
+            </setting>
+            <setting string="Maximum preview rows"
+                     help="Cap the sample at 1 to 100 rows per worksheet. Downloads use the export limits below.">
+              <field name="der_preview_limit"/>
+            </setting>
+          </block>
+          <block title="Execution limits">
+            <setting string="Manual export limit"
+                     help="Maximum source records per worksheet for downloads and manual emails. Use filters or a sheet limit for larger selections.">
+              <field name="der_manual_limit"/>
+            </setting>
+            <setting string="Scheduled export limit"
+                     help="Maximum source records per worksheet for scheduled emails, including Run now and Test email.">
+              <field name="der_scheduled_limit"/>
+            </setting>
+            <setting string="Maximum expanded rows"
+                     help="Limit data rows per worksheet after expanding related records. One order with five order lines can produce five rows.">
+              <field name="der_rows"/>
+            </setting>
+            <setting string="Records per batch"
+                     help="Read this many source records at a time. Smaller batches can reduce memory use without reducing the export total.">
+              <field name="der_batch"/>
+            </setting>
+            <setting string="Large report threshold"
+                     help="At this many source records per worksheet, Odoo clears each processed batch from its record cache to save memory.">
+              <field name="der_large"/>
+            </setting>
+            <setting string="Maximum workbook size (MB)"
+                     help="Reject downloads and emails if the finished XLSX file exceeds this size.">
+              <field name="der_attachment_mb"/>
+            </setting>
+          </block>
+          <block title="File retention">
+            <setting string="Retain workbooks"
+                     help="Keep generated files for download from history. When off, email attachments still have a one-day lifetime.">
+              <field name="der_retain"/>
+            </setting>
+            <setting string="Workbook retention (days)"
+                     help="Set how many days retained workbooks remain available for download after generation.">
+              <field name="der_retention"/>
+            </setting>
+            <setting string="History retention (days)"
+                     help="Daily cleanup removes history entries older than this once their attachments are gone.">
+              <field name="der_history_days"/>
+            </setting>
+            <setting string="Automatic cleanup"
+                     help="Run daily cleanup of expired files and old history. Files awaiting email delivery are kept.">
+              <field name="der_cleanup"/>
+            </setting>
+          </block>
+          <block title="Email automation">
+            <setting string="Enable scheduled reports"
+                     help="Allow schedules to generate and queue workbooks. Turning this off also disables Run now and Test email on schedules.">
+              <field name="der_scheduling"/>
+            </setting>
+            <setting string="Schedules per run"
+                     help="Maximum number of due schedules to process each time the scheduler runs.">
+              <field name="der_cron_batch"/>
+            </setting>
+            <setting string="Retry failed generations"
+                     help="Try again when a scheduled report fails to generate or queue. Retry delivery failures separately in Email History.">
+              <field name="der_retry"/>
+            </setting>
+            <setting string="Maximum retries"
+                     help="Number of extra attempts after a scheduled generation fails. Use 0 to wait for the next regular run.">
+              <field name="der_retries"/>
+            </setting>
+            <setting string="Retry interval (minutes)"
+                     help="Wait at least this many minutes before the scheduler can retry a failed generation.">
+              <field name="der_retry_minutes"/>
+            </setting>
+            <setting string="Default email template"
+                     help="Preselect a template for new schedules and manual emails. Its subject and message replace the text entered on the form.">
+              <field name="der_template"/>
+            </setting>
+            <setting string="Allow managers to email contacts"
+                     help="Let report managers send workbooks to external contacts. Recipients see all exported data, so check the contents before sending.">
+              <field name="der_external"/>
+            </setting>
+          </block>
+        </app>
+      </xpath>
+    </field>
+  </record>
+</odoo>

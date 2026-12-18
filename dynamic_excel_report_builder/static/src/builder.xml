@@ -1,0 +1,103 @@
+<templates xml:space="preserve">
+ <t t-name="der.Source">
+  <div>
+   <input class="o_input" placeholder="Search models" aria-label="Search models" list="der_models" t-att-disabled="this.props.readonly" t-att-value="this.props.record.data.model_name || ''" t-on-change="this.change"/>
+   <datalist id="der_models"><option t-foreach="this.sources" t-as="item" t-key="item[0]" t-att-value="item[0]" t-out="item[1]"/></datalist>
+  </div>
+ </t>
+ <t t-name="der.Columns">
+  <div t-if="!this.props.readonly" class="mb-2">
+   <button type="button" class="btn btn-secondary" t-on-click="this.toggle">Select multiple fields</button>
+   <div t-if="this.state.open and this.model === this.props.record.data.model_name" class="border rounded p-2 mt-2">
+    <input class="form-control" placeholder="Search by label, field or type" t-on-input="(ev) => this.state.search = ev.target.value"/>
+    <div class="overflow-auto my-2" style="max-height:220px">
+     <label class="d-block p-1" t-foreach="this.matches" t-as="f" t-key="f[0]">
+      <input type="checkbox" class="me-2" t-att-checked="this.state.selected.includes(f[0])" t-on-change="() => this.select(f[0])"/>
+      <t t-out="f[1]"/> <small class="text-muted"><t t-out="f[0]"/> · <t t-out="f[2]"/></small>
+     </label>
+    </div>
+    <button type="button" class="btn btn-primary" t-att-disabled="this.state.busy" t-on-click="this.add">Add selected (<t t-out="this.state.selected.length"/>)</button>
+   </div>
+  </div>
+ </t>
+ <t t-name="der.Status">
+  <div t-if="this.state.busy" role="status" class="py-3"><span class="spinner-border spinner-border-sm"/> Loading…</div>
+  <div t-if="this.state.error" role="alert" class="alert alert-warning" t-out="this.state.error"/>
+ </t>
+ <t t-name="der.Dashboard">
+  <main class="o_der o_action h-100 overflow-auto">
+   <div class="der_wrap">
+    <header class="d-flex flex-wrap gap-2 align-items-center mb-4">
+     <div class="me-auto"><small class="text-muted">REPORTING</small><h1>Excel reports</h1></div>
+     <button class="btn btn-secondary" t-on-click="this.refresh">Refresh</button>
+     <button class="btn btn-secondary" t-on-click="() => this.menu('history')">History</button>
+     <button class="btn btn-secondary" t-on-click="() => this.open('.schedule')">New schedule</button>
+     <button class="btn btn-secondary" t-on-click="() => this.menu('mine')">Generate report</button>
+     <button class="btn btn-primary" t-on-click="() => this.open('')">New report</button>
+    </header>
+    <t t-call="der.Status"/>
+    <t t-if="this.state.data">
+     <div class="der_grid der_cards">
+      <button t-foreach="this.cards" t-as="card" t-key="card[1]+card_index" class="der_panel text-start" t-on-click="() => this.menu(card[1])">
+       <i class="oi float-end text-muted" t-att-data-icon="card[2]"/><span t-out="card[0]"/>
+       <strong class="d-block fs-1 mt-2" t-out="this.state.data.counts[card_index]"/>
+      </button>
+     </div>
+     <div class="der_grid">
+      <section class="der_panel">
+       <h4>Generation trend</h4><small>Last 30 days · <span class="text-success">Success</span> / <span class="text-danger">Failed</span></small>
+       <div class="der_trend" t-if="this.trend.length">
+        <div t-foreach="this.trend" t-as="d" t-key="d.day" t-att-title="d.day+' · '+d.success+' / '+d.failed">
+         <span class="bg-danger" t-att-style="'height:'+d.failed*d.scale+'%'"/>
+         <span class="bg-success" t-att-style="'height:'+d.success*d.scale+'%'"/>
+        </div>
+       </div>
+       <p t-else="" class="text-muted mt-3">Run your first report to see activity.</p>
+      </section>
+      <section class="der_panel" t-foreach="this.sections" t-as="section" t-key="section[1]">
+       <h4 t-out="section[0]"/>
+       <p class="text-muted mt-3" t-if="!this.state.data[section[1]].length">No entries yet</p>
+       <button class="der_entry" t-foreach="this.state.data[section[1]]" t-as="entry" t-key="entry[0]" t-on-click="() => this.open(section[2],entry[0])">
+        <span t-out="entry[1]"/><small t-att-class="entry[2]==='failed' ? 'text-danger' : 'text-muted'" t-out="entry[2]"/>
+       </button>
+      </section>
+     </div>
+    </t>
+   </div>
+  </main>
+ </t>
+ <t t-name="der.Preview">
+  <main class="o_der o_action h-100 overflow-auto">
+   <div class="der_wrap">
+    <header class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+     <h2 class="me-auto">Report preview</h2>
+     <select class="form-select w-auto" aria-label="Sample size" t-on-change="this.resize" t-att-disabled="this.state.busy">
+      <option t-foreach="[10,20,50,100]" t-as="n" t-key="n" t-att-value="n" t-att-selected="this.state.data and this.state.data.limit === n" t-out="n"/>
+     </select>
+     <button class="btn btn-secondary" t-on-click="this.refresh">Refresh</button>
+     <button class="btn btn-secondary" t-on-click="() => this.open('',this.params.id)">Edit report</button>
+     <button class="btn btn-primary" t-on-click="this.download">Download Excel</button>
+    </header>
+    <t t-call="der.Status"/>
+    <section t-if="this.state.data" class="der_panel">
+     <t t-set="sheet" t-value="this.state.data.sheets[this.state.index]"/>
+     <button t-foreach="this.state.data.sheets" t-as="tab" t-key="tab.name" class="btn me-1 mb-3" t-att-class="this.state.index === tab_index ? 'btn-primary':'btn-secondary'" t-on-click="() => this.state.index = tab_index" t-out="tab.name"/>
+     <h3 t-out="sheet.title"/><p><t t-out="this.state.data.company"/> · <t t-out="sheet.period"/> · <t t-out="sheet.total"/> matching records</p>
+     <p class="text-muted">Sample totals only · <t t-out="sheet.domain"/></p>
+     <div class="overflow-auto" style="max-height:58vh">
+      <table class="table text-nowrap">
+       <thead class="sticky-top"><tr><th t-foreach="sheet.headers" t-as="h" t-key="h_index" t-att-style="'background:'+sheet.background+';color:'+sheet.foreground" t-out="h"/></tr></thead>
+       <tbody>
+        <t t-foreach="sheet.rows" t-as="row" t-key="row_index">
+         <tr t-if="row[1]"><th class="bg-200" t-att-colspan="sheet.headers.length" t-out="row[1]"/></tr>
+         <tr t-if="row[2].length" t-att-class="row[0]==='total' ? 'fw-bold':''"><td t-foreach="row[2]" t-as="cell" t-key="cell_index" t-att-style="cell[1]" t-out="cell[0]"/></tr>
+        </t>
+       </tbody>
+      </table>
+      <p t-if="!sheet.rows.length">No matching records</p>
+     </div>
+    </section>
+   </div>
+  </main>
+ </t>
+</templates>

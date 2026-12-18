@@ -1,0 +1,125 @@
+<odoo>
+ <record id="report_list" model="ir.ui.view">
+  <field name="name">dynamic.excel.report.list</field><field name="model">dynamic.excel.report</field>
+  <field name="arch" type="xml">
+   <list>
+    <header><button name="action_samples" type="object" display="always" string="Create sample templates" confirm="Add personal templates for available apps?"/></header>
+    <field name="code"/><field name="name"/><field name="user_id"/><field name="company_id"/>
+    <field name="sheet_count"/><field name="generation_count"/><field name="last_generated_date"/>
+    <field name="is_favorite"/><button type="object" name="action_favorite" string="Toggle favourite"/>
+    <button type="object" name="action_preview" string="Preview"/><button type="object" name="action_download" string="Download"/>
+   </list>
+  </field>
+ </record>
+ <record id="report_form" model="ir.ui.view">
+  <field name="name">dynamic.excel.report.form</field><field name="model">dynamic.excel.report</field>
+  <field name="arch" type="xml">
+   <form>
+    <header>
+     <button name="action_preview" type="object" string="Preview" class="btn-primary"/>
+     <button name="action_download" type="object" string="Download Excel"/>
+     <button name="action_generate" type="object" string="Run with filters"/>
+     <button name="action_email" type="object" string="Send by email"/>
+     <button name="action_schedule" type="object" string="Schedule"/>
+     <button name="action_duplicate" type="object" string="Duplicate"/>
+     <button name="action_favorite" type="object" string="Add favourite" invisible="is_favorite"/>
+     <button name="action_favorite" type="object" string="Remove favourite" invisible="not is_favorite"/>
+    </header>
+    <sheet>
+     <div class="oe_button_box" name="button_box">
+      <button name="action_history" type="object" class="oe_stat_button" icon="fa-history"><field name="generation_count" widget="statinfo" string="History"/></button>
+      <button name="action_schedules" type="object" class="oe_stat_button" icon="fa-calendar"><field name="schedule_count" widget="statinfo" string="Schedules"/></button>
+     </div>
+     <field name="active" invisible="1"/><field name="is_favorite" invisible="1"/>
+     <label for="name" string="Report name"/><h1><field name="name" placeholder="Monthly operations"/></h1>
+     <group><group><field name="code"/><field name="user_id" readonly="1"/><field name="company_id"/></group>
+      <group><field name="style_id"/><field name="file_name"/><field name="description"/></group></group>
+     <notebook>
+      <page string="Worksheets">
+       <field name="sheet_ids">
+        <list><field name="sequence" widget="handle"/><field name="name"/><field name="model_name"/><field name="period"/><field name="style_id"/><field name="record_limit"/>
+         <button name="action_duplicate" type="object" string="Duplicate"/>
+        </list>
+       </field>
+      </page>
+      <page string="Share"><group>
+       <group string="View and generate"><field name="shared_user_ids" widget="many2many_tags" domain="[('share','=',False)]"/><field name="shared_group_ids" widget="many2many_tags"/></group>
+       <group string="Edit and generate"><field name="editor_ids" widget="many2many_tags" domain="[('share','=',False)]"/><field name="edit_group_ids" widget="many2many_tags"/></group>
+      </group></page>
+      <page string="Schedules"><field name="schedule_ids" readonly="1"/></page>
+      <page string="Generation history"><field name="history_ids" readonly="1"/></page>
+     </notebook>
+    </sheet>
+   </form>
+  </field>
+ </record>
+ <record id="sheet_form" model="ir.ui.view">
+  <field name="name">dynamic.excel.report.sheet.form</field><field name="model">dynamic.excel.report.sheet</field>
+  <field name="arch" type="xml">
+   <form><sheet>
+    <group><field name="name"/><field name="model_name" widget="der_source"/><field name="record_limit" string="Source limit (0 for all)"/></group>
+    <notebook invisible="not model_name">
+     <page string="Columns">
+      <field name="model_name" widget="der_bulk" nolabel="1"/>
+      <button name="action_clear" type="object" string="Clear columns" confirm="Remove all columns, charts and formatting rules?" invisible="not id"/>
+      <field name="line_ids">
+       <list editable="bottom">
+        <field name="sequence" widget="handle"/><field name="model_name" column_invisible="True"/>
+        <field name="field_path" widget="field_selector" options="{'model':'model_name','allow_properties':False}"/>
+        <field name="name"/><field name="field_type" optional="show"/><field name="display_mode"/><field name="calculation"/><field name="visible"/>
+        <field name="width" optional="show"/><field name="alignment" optional="hide"/><field name="precision" optional="hide"/>
+        <field name="number_format" optional="hide"/><field name="wrap" optional="hide"/>
+       </list>
+      </field>
+     </page>
+     <page string="Filters and dates">
+      <field name="domain" widget="domain" options="{'model':'model_name'}"/>
+      <group><field name="period"/><field name="date_field" widget="field_selector" options="{'model':'model_name'}"/>
+       <field name="date_from" invisible="period != 'custom'"/><field name="date_to" invisible="period != 'custom'"/></group>
+     </page>
+     <page string="Grouping and sorting">
+      <p>Assign positive priorities to stored fields. Lower numbers come first. Zero disables a priority.</p>
+      <group><field name="subtotal"/><field name="grand_total"/></group>
+      <field name="line_ids"><list editable="bottom" create="0" delete="0">
+       <field name="name" readonly="1"/><field name="field_path" readonly="1"/><field name="group_order"/><field name="bucket"/><field name="sort_order"/><field name="descending"/><field name="calculation"/>
+      </list></field>
+     </page>
+     <page string="Formatting"><group><field name="title"/><field name="subtitle"/><field name="header"/><field name="footer"/><field name="style_id"/></group></page>
+     <page string="Conditional formatting">
+      <p invisible="id">Save the worksheet before linking rules to its columns.</p>
+      <field name="condition_ids" invisible="not id" context="{'active_test':False}"><list editable="bottom">
+       <field name="sequence" widget="handle"/><field name="active"/><field name="name"/>
+       <field name="line_id" domain="[('sheet_id','=',parent.id)]" options="{'no_create':True}"/>
+       <field name="operator"/><field name="value"/><field name="second_value"/><field name="background" widget="color"/>
+       <field name="foreground" widget="color"/><field name="bold"/><field name="italic"/><field name="whole_row"/>
+      </list></field>
+     </page>
+     <page string="Charts">
+      <p invisible="id">Save the worksheet before selecting chart columns.</p>
+      <field name="chart_ids" invisible="not id" context="{'active_test':False}">
+       <list><field name="sequence" widget="handle"/><field name="name"/><field name="chart_type"/><field name="category_id"/><field name="value_ids" widget="many2many_tags"/><field name="active"/></list>
+       <form><group><group><field name="name"/><field name="active"/><field name="chart_type"/>
+        <field name="category_id" domain="[('sheet_id','=',parent.id)]" options="{'no_create':True}"/>
+        <field name="value_ids" widget="many2many_tags" domain="[('sheet_id','=',parent.id)]" options="{'no_create':True}"/>
+        <field name="aggregation"/><field name="color" widget="color"/></group>
+        <group><field name="position"/><field name="start_row"/><field name="start_column"/><field name="width"/><field name="height"/><field name="legend"/><field name="labels"/></group>
+       </group></form>
+      </field>
+     </page>
+    </notebook>
+   </sheet></form>
+  </field>
+ </record>
+ <record id="report_kanban" model="ir.ui.view">
+  <field name="name">dynamic.excel.report.kanban</field><field name="model">dynamic.excel.report</field>
+  <field name="arch" type="xml">
+   <kanban><field name="is_favorite"/><templates><t t-name="card">
+    <div class="d-flex justify-content-between"><strong><field name="name"/></strong><button type="object" name="action_favorite" title="Toggle favourite"><t t-if="record.is_favorite.raw_value">★</t><t t-else="">☆</t></button></div>
+    <field name="user_id"/><field name="sheet_ids" widget="many2many_tags"/>
+    <div><field name="sheet_count"/> sheets · <field name="generation_count"/> runs · <field name="schedule_count"/> schedules</div>
+    <field name="last_generated_date"/>
+    <footer><button type="object" name="action_preview" string="Preview" class="btn btn-primary"/><button type="object" name="action_download" string="Download"/></footer>
+   </t></templates></kanban>
+  </field>
+ </record>
+</odoo>

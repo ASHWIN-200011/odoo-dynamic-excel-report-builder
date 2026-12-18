@@ -1,0 +1,14 @@
+.o_der {
+    .der_wrap { max-width: 1440px; margin: auto; padding: clamp(14px, 3vw, 42px); }
+    .der_grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(Min(100%, 350px), 1fr)); }
+    .der_cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 20px; }
+    .der_panel {
+        background: var(--o-view-background-color, var(--bs-body-bg));
+        color: inherit; border: 1px solid var(--bs-border-color); border-radius: 14px; padding: 20px; min-width: 0;
+    }
+    .der_entry { display: flex; gap: 12px; justify-content: space-between; width: 100%; padding: 10px 0; text-align: start; background: transparent; color: inherit; border: 0; border-bottom: 1px solid var(--bs-border-color); overflow-wrap: anywhere; }
+    button.der_panel:hover, .der_entry:hover { color: var(--o-brand-primary); border-color: currentColor; }
+    .der_trend { height: 130px; display: flex; gap: 4px; margin-top: 20px;
+        > div { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; flex: 1; max-width: 44px; }
+    }
+}

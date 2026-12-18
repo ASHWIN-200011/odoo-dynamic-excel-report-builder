@@ -1,0 +1,76 @@
+<odoo>
+  <record id="dashboard" model="ir.actions.client">
+    <field name="name">Dashboard</field>
+    <field name="tag">der.dashboard</field>
+  </record>
+  <menuitem id="menu_root" name="Dynamic Excel Reports" sequence="1" groups="group_user" web_icon="dynamic_excel_report_builder,static/description/icon.png"/>
+  <menuitem id="menu_dashboard" name="Dashboard" sequence="2" groups="group_user" parent="menu_root" action="dashboard"/>
+  <menuitem id="menu_reports" name="Reports" sequence="3" groups="group_user" parent="menu_root"/>
+  <record id="action_mine" model="ir.actions.act_window">
+    <field name="name">My Reports</field>
+    <field name="res_model">dynamic.excel.report</field>
+    <field name="view_mode">list,kanban,form</field>
+    <field name="domain">[('user_id','=',uid)]</field>
+  </record>
+  <menuitem id="menu_mine" name="My Reports" sequence="5" groups="group_user" parent="menu_reports" action="action_mine"/>
+  <record id="action_all" model="ir.actions.act_window">
+    <field name="name">All Reports</field>
+    <field name="res_model">dynamic.excel.report</field>
+    <field name="view_mode">list,kanban,form</field>
+    <field name="domain">[]</field>
+  </record>
+  <menuitem id="menu_all" name="All Reports" sequence="7" groups="group_user" parent="menu_reports" action="action_all"/>
+  <record id="action_favorites" model="ir.actions.act_window">
+    <field name="name">Favourite Reports</field>
+    <field name="res_model">dynamic.excel.report</field>
+    <field name="view_mode">list,kanban,form</field>
+    <field name="domain">[('favorite_ids.user_id','=',uid)]</field>
+  </record>
+  <menuitem id="menu_favorites" name="Favourite Reports" sequence="9" groups="group_user" parent="menu_reports" action="action_favorites"/>
+  <record id="action_shared" model="ir.actions.act_window">
+    <field name="name">Shared Reports</field>
+    <field name="res_model">dynamic.excel.report</field>
+    <field name="view_mode">list,kanban,form</field>
+    <field name="domain">[('is_shared','=',True)]</field>
+  </record>
+  <menuitem id="menu_shared" name="Shared Reports" sequence="11" groups="group_user" parent="menu_reports" action="action_shared"/>
+  <menuitem id="menu_automation" name="Automation" sequence="12" groups="group_user" parent="menu_root"/>
+  <record id="action_schedules" model="ir.actions.act_window">
+    <field name="name">Scheduled Reports</field>
+    <field name="res_model">dynamic.excel.report.schedule</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[]</field>
+  </record>
+  <menuitem id="menu_schedules" name="Scheduled Reports" sequence="14" groups="group_user" parent="menu_automation" action="action_schedules"/>
+  <record id="action_emails" model="ir.actions.act_window">
+    <field name="name">Email History</field>
+    <field name="res_model">dynamic.excel.report.history</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('mode','!=','download')]</field>
+  </record>
+  <menuitem id="menu_emails" name="Email History" sequence="16" groups="group_user" parent="menu_automation" action="action_emails"/>
+  <menuitem id="menu_reporting" name="Reporting" sequence="17" groups="group_user" parent="menu_root"/>
+  <record id="action_history" model="ir.actions.act_window">
+    <field name="name">Generation History</field>
+    <field name="res_model">dynamic.excel.report.history</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[]</field>
+  </record>
+  <menuitem id="menu_history" name="Generation History" sequence="19" groups="group_user" parent="menu_reporting" action="action_history"/>
+  <menuitem id="menu_config" name="Configuration" sequence="20" groups="group_user" parent="menu_root"/>
+  <record id="action_styles" model="ir.actions.act_window">
+    <field name="name">Report Styles</field>
+    <field name="res_model">dynamic.excel.report.style</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[]</field>
+  </record>
+  <menuitem id="menu_styles" name="Report Styles" sequence="22" groups="group_user" parent="menu_config" action="action_styles"/>
+  <record id="action_settings" model="ir.actions.act_window">
+    <field name="name">Settings</field>
+    <field name="res_model">res.config.settings</field>
+    <field name="view_mode">form</field>
+    <field name="domain">[]</field>
+    <field name="context">{'module':'dynamic_excel_report_builder'}</field>
+  </record>
+  <menuitem id="menu_settings" name="Settings" sequence="24" groups="base.group_system" parent="menu_config" action="action_settings"/>
+</odoo>
