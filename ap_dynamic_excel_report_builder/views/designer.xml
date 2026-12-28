@@ -57,10 +57,10 @@
   <field name="name">dynamic.excel.report.sheet.form</field><field name="model">dynamic.excel.report.sheet</field>
   <field name="arch" type="xml">
    <form><sheet>
-    <group><field name="name"/><field name="model_name" widget="der_source"/><field name="record_limit" string="Source limit (0 for all)"/></group>
+    <group><field name="name"/><field name="model_name" widget="ap_dynamic_excel_report_builder_source"/><field name="record_limit" string="Source limit (0 for all)"/></group>
     <notebook invisible="not model_name">
      <page string="Columns">
-      <field name="model_name" widget="der_bulk" nolabel="1"/>
+      <field name="model_name" widget="ap_dynamic_excel_report_builder_bulk" nolabel="1"/>
       <button name="action_clear" type="object" string="Clear columns" confirm="Remove all columns, charts and formatting rules?" invisible="not id"/>
       <field name="line_ids">
        <list editable="bottom">

@@ -14,7 +14,7 @@ Checked without PostgreSQL
 * An in-memory Odoo contact and worksheet with mocked defaults and SQL
   disabled. A country relationship and a rolling monthly domain resolved
   and the writer produced an XLSX.
-* 18 standalone tests using synthetic records. The checks include
+* 19 standalone tests using synthetic records. The checks include
   subtotals, mixed currencies, date boundaries, scheduling, formula-like
   text, native charts, empty results, sample formatting and limits.
 * Five small workbooks loaded by openpyxl and rendered through LibreOffice.

@@ -10,7 +10,7 @@ const SHEET = REPORT + ".sheet";
 const fields = registry.category("fields");
 
 export class SourcePicker extends Component {
-    static template = "der.Source";
+    static template = "ap_dynamic_excel_report_builder.Source";
     props = useProps({ ...standardFieldProps });
     setup() {
         const orm = useService("orm");
@@ -26,10 +26,10 @@ export class SourcePicker extends Component {
         ev.target.value = this.props.record.data.model_name || "";
     }
 }
-fields.add("der_source", { component: SourcePicker, supportedTypes: ["char"] });
+fields.add("ap_dynamic_excel_report_builder_source", { component: SourcePicker, supportedTypes: ["char"] });
 
 export class ColumnPicker extends Component {
-    static template = "der.Columns";
+    static template = "ap_dynamic_excel_report_builder.Columns";
     props = useProps({ ...standardFieldProps });
     setup() {
         this.orm = useService("orm");
@@ -72,7 +72,7 @@ export class ColumnPicker extends Component {
         }
     }
 }
-fields.add("der_bulk", { component: ColumnPicker, supportedTypes: ["char"] });
+fields.add("ap_dynamic_excel_report_builder_bulk", { component: ColumnPicker, supportedTypes: ["char"] });
 
 class Workspace extends Component {
     props = useProps({ ...standardActionServiceProps });
@@ -80,7 +80,6 @@ class Workspace extends Component {
         this.action = useService("action");
         this.orm = useService("orm");
         this.state = proxy({ busy: false, error: "", data: null, index: 0, limit: 0 });
-        this.params = this.props.action.params || {};
         this.refresh();
     }
     async refresh() {
@@ -104,12 +103,12 @@ class Workspace extends Component {
         });
     }
     menu(key) {
-        return this.action.doAction("dynamic_excel_report_builder.action_" + key);
+        return this.action.doAction("ap_dynamic_excel_report_builder.action_" + key);
     }
 }
 
 export class Dashboard extends Workspace {
-    static template = "der.Dashboard";
+    static template = "ap_dynamic_excel_report_builder.Dashboard";
     cards = [
         [_t("All reports"), "all", "description"], [_t("My reports"), "mine", "person"],
         [_t("Generated today"), "history", "today"], [_t("Active schedules"), "schedules", "schedule"],
@@ -136,18 +135,42 @@ export class Dashboard extends Workspace {
 }
 
 export class ReportPreview extends Workspace {
-    static template = "der.Preview";
+    static template = "ap_dynamic_excel_report_builder.Preview";
+    setup() {
+        // On reload Odoo reconstructs client action params from the URL.
+        const { params = {}, context = {} } = this.props.action;
+        const reportId = Number(params.id ?? params.active_id ?? context.active_id);
+        const wizard = params.wizard ?? params.preview_wizard_id;
+        this.wizardId = wizard == null || wizard === false ? false : Number(wizard);
+        const validId = (id) => Number.isSafeInteger(id) && id > 0;
+        if (validId(reportId) && (this.wizardId === false || validId(this.wizardId))) {
+            this.reportId = reportId;
+            // The wizard button initially uses the transient record as active_id.
+            this.props.updateActionState({
+                active_id: reportId,
+                ...(this.wizardId ? { preview_wizard_id: this.wizardId } : {}),
+            });
+        }
+        super.setup();
+    }
     fetch() {
-        return this.orm.call(REPORT, "preview_data", [[this.params.id], this.state.limit, this.params.wizard || false]);
+        if (!this.reportId) {
+            this.state.error = _t("Reopen the report and choose Preview to restore this page.");
+            return null;
+        }
+        return this.orm.call(REPORT, "preview_data", [[this.reportId], this.state.limit, this.wizardId]);
     }
     resize(ev) {
         this.state.limit = Number(ev.target.value);
         return this.refresh();
     }
     async download() {
-        const action = await this.orm.call(REPORT, "action_download", [[this.params.id], this.params.wizard || false]);
+        if (!this.reportId || !this.state.data || this.state.busy || this.state.error) {
+            return;
+        }
+        const action = await this.orm.call(REPORT, "action_download", [[this.reportId], this.wizardId]);
         return this.action.doAction(action);
     }
 }
-registry.category("actions").add("der.dashboard", Dashboard);
-registry.category("actions").add("der.preview", ReportPreview);
+registry.category("actions").add("ap_dynamic_excel_report_builder.dashboard", Dashboard);
+registry.category("actions").add("ap_dynamic_excel_report_builder.preview", ReportPreview);

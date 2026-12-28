@@ -344,7 +344,7 @@
     <field name="inherit_id" ref="base.res_config_settings_view_form"/>
     <field name="arch" type="xml">
       <xpath expr="//form" position="inside">
-        <app name="dynamic_excel_report_builder" string="Excel Reports" groups="base.group_system">
+        <app name="ap_dynamic_excel_report_builder" string="Excel Reports" groups="base.group_system">
           <block title="Workbook defaults">
             <setting string="Default report style"
                      help="New reports use this style. Choose a different style on a report or on an individual worksheet.">

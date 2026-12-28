@@ -59,9 +59,9 @@ Support: aswinramesh94@gmail.com
         'views/designer.xml', 'views/delivery.xml', 'views/menus.xml',
     ],
     'assets': {'web.assets_backend': [
-        'dynamic_excel_report_builder/static/src/builder.js',
-        'dynamic_excel_report_builder/static/src/builder.xml',
-        'dynamic_excel_report_builder/static/src/builder.scss',
+        'ap_dynamic_excel_report_builder/static/src/builder.js',
+        'ap_dynamic_excel_report_builder/static/src/builder.xml',
+        'ap_dynamic_excel_report_builder/static/src/builder.scss',
     ]},
     'images': ['static/description/banner.png'],
     'price': 0.0, 'currency': 'EUR',

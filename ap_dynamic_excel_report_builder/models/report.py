@@ -198,7 +198,7 @@ class Report(models.Model):
 
     def action_preview(self):
         self.ensure_one()
-        return dict(type='ir.actions.client',tag='der.preview',name=self.name,params={'id':self.id})
+        return dict(type='ir.actions.client',tag='ap_dynamic_excel_report_builder.preview',name=self.name,params={'id':self.id})
 
     @api.model
     def dashboard(self):

@@ -1,9 +1,9 @@
 <odoo>
   <record id="dashboard" model="ir.actions.client">
     <field name="name">Dashboard</field>
-    <field name="tag">der.dashboard</field>
+    <field name="tag">ap_dynamic_excel_report_builder.dashboard</field>
   </record>
-  <menuitem id="menu_root" name="Dynamic Excel Reports" sequence="1" groups="group_user" web_icon="dynamic_excel_report_builder,static/description/icon.png"/>
+  <menuitem id="menu_root" name="Dynamic Excel Reports" sequence="1" groups="group_user" web_icon="ap_dynamic_excel_report_builder,static/description/icon.png"/>
   <menuitem id="menu_dashboard" name="Dashboard" sequence="2" groups="group_user" parent="menu_root" action="dashboard"/>
   <menuitem id="menu_reports" name="Reports" sequence="3" groups="group_user" parent="menu_root"/>
   <record id="action_mine" model="ir.actions.act_window">
@@ -70,7 +70,7 @@
     <field name="res_model">res.config.settings</field>
     <field name="view_mode">form</field>
     <field name="domain">[]</field>
-    <field name="context">{'module':'dynamic_excel_report_builder'}</field>
+    <field name="context">{'module':'ap_dynamic_excel_report_builder'}</field>
   </record>
   <menuitem id="menu_settings" name="Settings" sequence="24" groups="base.group_system" parent="menu_config" action="action_settings"/>
 </odoo>

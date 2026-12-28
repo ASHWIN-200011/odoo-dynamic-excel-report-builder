@@ -1,7 +1,7 @@
 from odoo import fields, models
 from odoo.exceptions import ValidationError
 
-PREFIX = 'dynamic_excel_report_builder.'
+PREFIX = 'ap_dynamic_excel_report_builder.'
 DEFAULTS = dict(manual_limit=20000, scheduled_limit=50000, depth=4, sheets=15,
                 preview=20, preview_limit=100, batch=500, rows=100000, large=10000,
                 attachment_mb=15, retention=7, history_days=90, cron_batch=5,

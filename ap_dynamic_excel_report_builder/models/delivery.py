@@ -102,9 +102,11 @@ class Report(models.Model):
         opts = options(r.env)
         limit = min(opts['preview_limit'],max(1,int(limit or opts['preview'])),100)
         wizard = r.env[R+'.wizard'].browse(wizard_id).exists() if wizard_id else None
-        if wizard:
+        if wizard_id:
+            if not wizard:
+                raise UserError(r.env._("This preview has expired. Open Run with filters again."))
             wizard.check_access('read')
-            if wizard.report_id!=r:
+            if wizard.report_id != r or wizard.operation != 'preview':
                 raise AccessError(r.env._("Invalid preview."))
         data = []
         for sheet,plan,rows,style in r._jobs(opts,wizard,limit):

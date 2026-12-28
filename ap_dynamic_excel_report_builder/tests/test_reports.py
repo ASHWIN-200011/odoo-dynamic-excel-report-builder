@@ -1,6 +1,6 @@
 from odoo import fields
 from odoo.tests.common import TransactionCase
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from ..services.source import resolve, parse_domain
 
 
@@ -9,7 +9,7 @@ class TestReports(TransactionCase):
         super().setUp()
         from odoo.tests.common import new_test_user
         owner = new_test_user(self.env, login='excel_owner',
-                              groups='dynamic_excel_report_builder.group_user,base.group_allow_export')
+                              groups='ap_dynamic_excel_report_builder.group_user,base.group_allow_export')
         self.owner = owner
         self.report = self.env['dynamic.excel.report'].with_user(owner).create(dict(name='Contacts',sheet_ids=[
             fields.Command.create(dict(name='Contacts',model_name='res.partner',line_ids=[
@@ -22,6 +22,19 @@ class TestReports(TransactionCase):
         self.assertEqual(self.report.preview_data(10)['sheets'][0]['headers'],['Contact','Country'])
         self.assertEqual(self.report.action_download()['type'],'ir.actions.act_url')
         self.assertEqual(self.report.history_ids.status,'success')
+
+    def test_expired_preview_does_not_drop_filters(self):
+        wizard = self.env['dynamic.excel.report.wizard'].with_user(self.owner).create({
+            'report_id': self.report.id, 'operation': 'preview',
+            'additional_domain': "[('name', '=', 'No matching preview contact 84da396d')]",
+        })
+        action = wizard.action_run()
+        self.assertEqual(action['params'], {'id': self.report.id, 'wizard': wizard.id})
+        self.assertEqual(self.report.preview_data(10, wizard.id)['sheets'][0]['total'], 0)
+        wizard_id = wizard.id
+        wizard.unlink()
+        with self.assertRaises(UserError):
+            self.report.preview_data(10, wizard_id)
 
     def test_copy(self):
         self.assertNotEqual(self.report.copy().sheet_ids.line_ids,self.report.sheet_ids.line_ids)
@@ -39,10 +52,10 @@ class TestReports(TransactionCase):
 
     def test_access_matrix(self):
         from odoo.tests.common import new_test_user
-        group = 'dynamic_excel_report_builder.group_user'
+        group = 'ap_dynamic_excel_report_builder.group_user'
         reader = new_test_user(self.env,login='excel_reader',groups=group+',base.group_allow_export')
         outsider = new_test_user(self.env,login='excel_outsider')
-        manager = new_test_user(self.env,login='excel_manager',groups='dynamic_excel_report_builder.group_manager')
+        manager = new_test_user(self.env,login='excel_manager',groups='ap_dynamic_excel_report_builder.group_manager')
         self.assertFalse(self.report.with_user(outsider).has_access('read'))
         self.assertTrue(self.report.with_user(manager).has_access('write'))
         personal = self.report.with_user(reader)

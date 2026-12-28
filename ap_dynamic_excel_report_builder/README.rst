@@ -1,6 +1,8 @@
 Dynamic Excel Report Builder
 ============================
 
+The technical module name is ``ap_dynamic_excel_report_builder``.
+
 Version 20.0.1.0.0 targets Odoo 20 Community and Enterprise. Runtime
 validation on both editions is pending. This LGPL-3 application is free.
 Copyright 2026 Ashwin P. Developer and maintainer Ashwin P,
